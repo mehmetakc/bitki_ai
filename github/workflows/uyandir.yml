@@ -1,0 +1,32 @@
+name: Streamlit Uyanik Tut
+
+on:
+  schedule:
+    # Her 3 saatte bir otomatik calisir (UTC)
+    - cron: '0 */3 * * *'
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kurulum
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Uygulamayi Ziyaret Et ve Uyandir
+        run: |
+          python -c "
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto('https://bitki-hastalik-teshisi.streamlit.app', timeout=60000)
+              page.wait_for_timeout(10000)
+              btn = page.locator('button:has-text(\"Yes, get this app back up!\")')
+              if btn.is_visible():
+                  btn.click()
+                  page.wait_for_timeout(15000)
+              browser.close()
+          "
